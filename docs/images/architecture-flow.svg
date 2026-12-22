@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Liberation Sans, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#37474f"/></marker>
+<marker id="g" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#2e7d32"/></marker>
+</defs>
+<rect width="1600" height="900" fill="#fafbfc"/>
+<text x="800" y="48" text-anchor="middle" font-size="32" font-weight="bold" fill="#1b2a41">FinOps EC2 Scheduler: Architecture Flow</text>
+<text x="800" y="78" text-anchor="middle" font-size="18" fill="#546e7a">AWS ap-south-1 (Mumbai) | Dev servers off 7 PM to 8 AM IST | Self-service start/stop through GitHub Actions</text>
+
+<!-- AWS region box -->
+<rect x="40" y="110" width="1520" height="560" rx="14" fill="#fff8ec" stroke="#ff9900" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="62" y="140" font-size="20" font-weight="bold" fill="#c77700">AWS Cloud - region ap-south-1</text>
+
+<!-- Path 1: schedule -->
+<text x="70" y="178" font-size="20" font-weight="bold" fill="#1b2a41">Path 1: Automatic schedule (no human)</text>
+<rect x="70" y="195" width="250" height="110" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+<text x="195" y="230" text-anchor="middle" font-size="20" font-weight="bold" fill="#0d47a1">EventBridge Scheduler</text>
+<text x="195" y="258" text-anchor="middle" font-size="16" fill="#37474f">ec2-stop-7pm-ist  (0 19 * * ? *)</text>
+<text x="195" y="280" text-anchor="middle" font-size="16" fill="#37474f">ec2-start-8am-ist (0 8 * * ? *)</text>
+<text x="195" y="298" text-anchor="middle" font-size="14" fill="#546e7a">time zone Asia/Kolkata</text>
+
+<rect x="420" y="195" width="250" height="110" rx="10" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.5"/>
+<text x="545" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#e65100">AWS Lambda (Python 3.12)</text>
+<text x="545" y="258" text-anchor="middle" font-size="16" fill="#37474f">ec2-stop-scheduler</text>
+<text x="545" y="280" text-anchor="middle" font-size="16" fill="#37474f">ec2-start-scheduler (boto3)</text>
+
+<rect x="770" y="195" width="260" height="110" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2.5"/>
+<text x="900" y="230" text-anchor="middle" font-size="20" font-weight="bold" fill="#4a148c">IAM role</text>
+<text x="900" y="258" text-anchor="middle" font-size="16" fill="#37474f">ec2-scheduler-lambda-role</text>
+<text x="900" y="280" text-anchor="middle" font-size="13" fill="#37474f">Start/Stop only if AutoManage=True</text>
+
+<rect x="1170" y="185" width="340" height="250" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/>
+<text x="1340" y="220" text-anchor="middle" font-size="21" font-weight="bold" fill="#1b5e20">EC2 finops-dev-test</text>
+<text x="1340" y="248" text-anchor="middle" font-size="16" fill="#37474f">t3.micro | gp3 8 GB | private IP 172.31.1.142</text>
+<text x="1340" y="276" text-anchor="middle" font-size="16" fill="#37474f">Tags: Name, Env=dev, Owner=jhansi,</text>
+<text x="1340" y="298" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b5e20">AutoManage=True</text>
+<text x="1340" y="335" text-anchor="middle" font-size="15" fill="#546e7a">Other servers have no AutoManage tag,</text>
+<text x="1340" y="355" text-anchor="middle" font-size="15" fill="#546e7a">so automation never touches them</text>
+<text x="1340" y="400" text-anchor="middle" font-size="15" font-weight="bold" fill="#2e7d32">ON 8:00 to 19:00 = 11 h/day</text>
+<text x="1340" y="420" text-anchor="middle" font-size="15" fill="#c62828">OFF 19:00 to 8:00 = 13 h/day</text>
+
+<line x1="320" y1="250" x2="418" y2="250" stroke="#37474f" stroke-width="3" marker-end="url(#a)"/>
+<text x="369" y="240" text-anchor="middle" font-size="13" fill="#37474f">invoke</text>
+<line x1="670" y1="250" x2="768" y2="250" stroke="#37474f" stroke-width="3" marker-end="url(#a)"/>
+<text x="719" y="240" text-anchor="middle" font-size="13" fill="#37474f">assumes</text>
+<line x1="1030" y1="250" x2="1168" y2="250" stroke="#2e7d32" stroke-width="3" marker-end="url(#g)"/>
+<text x="1099" y="240" text-anchor="middle" font-size="13" fill="#2e7d32">Start/Stop</text>
+
+<!-- Path 2: pipeline -->
+<text x="70" y="350" font-size="20" font-weight="bold" fill="#1b2a41">Path 2: Self-service pipeline (GitHub is outside AWS; developers need no AWS login)</text>
+
+<!-- Outside: GitHub box -->
+<rect x="70" y="395" width="300" height="115" rx="10" fill="#ede7f6" stroke="#4527a0" stroke-width="2.5"/>
+<text x="220" y="430" text-anchor="middle" font-size="20" font-weight="bold" fill="#311b92">GitHub Actions</text>
+<text x="220" y="456" text-anchor="middle" font-size="16" fill="#37474f">EC2 Start/Stop (workflow_dispatch)</text>
+<text x="220" y="478" text-anchor="middle" font-size="13" fill="#37474f">inputs: action, private_ip, tag_key, tag_value</text>
+<text x="220" y="498" text-anchor="middle" font-size="14" fill="#546e7a">keys stored as repo secrets</text>
+
+<rect x="470" y="395" width="300" height="115" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2.5"/>
+<text x="620" y="430" text-anchor="middle" font-size="20" font-weight="bold" fill="#4a148c">IAM user</text>
+<text x="620" y="456" text-anchor="middle" font-size="16" fill="#37474f">github-actions-ec2-controller</text>
+<text x="620" y="478" text-anchor="middle" font-size="15" fill="#37474f">policy github-ec2-start-stop-tagged</text>
+<text x="620" y="498" text-anchor="middle" font-size="14" fill="#546e7a">least privilege, tag condition</text>
+
+<rect x="870" y="395" width="260" height="115" rx="10" fill="#e0f2f1" stroke="#00695c" stroke-width="2.5"/>
+<text x="1000" y="430" text-anchor="middle" font-size="20" font-weight="bold" fill="#004d40">AWS CLI in the runner</text>
+<text x="1000" y="456" text-anchor="middle" font-size="15" fill="#37474f">describe-instances (by IP + tag)</text>
+<text x="1000" y="478" text-anchor="middle" font-size="15" fill="#37474f">start-instances / stop-instances</text>
+
+<line x1="370" y1="452" x2="468" y2="452" stroke="#37474f" stroke-width="3" marker-end="url(#a)"/>
+<text x="419" y="442" text-anchor="middle" font-size="13" fill="#37474f">login</text>
+<line x1="770" y1="452" x2="868" y2="452" stroke="#37474f" stroke-width="3" marker-end="url(#a)"/>
+<path d="M1130,452 C1250,452 1300,470 1340,438" fill="none" stroke="#2e7d32" stroke-width="3" marker-end="url(#g)"/>
+
+<!-- Developer -->
+<rect x="70" y="560" width="300" height="80" rx="10" fill="#fffde7" stroke="#f9a825" stroke-width="2.5"/>
+<text x="220" y="592" text-anchor="middle" font-size="20" font-weight="bold" fill="#8d6e00">Developer</text>
+<text x="220" y="618" text-anchor="middle" font-size="15" fill="#37474f">clicks Run workflow (no AWS keys)</text>
+<line x1="220" y1="560" x2="220" y2="512" stroke="#37474f" stroke-width="3" marker-end="url(#a)"/>
+
+<!-- Observability -->
+<rect x="470" y="560" width="660" height="80" rx="10" fill="#eceff1" stroke="#455a64" stroke-width="2.5"/>
+<text x="800" y="592" text-anchor="middle" font-size="20" font-weight="bold" fill="#263238">Observability and audit</text>
+<text x="800" y="618" text-anchor="middle" font-size="13" fill="#37474f">CloudTrail (scheduler roles vs GitHub user) | CloudWatch Logs + CPU | Budgets</text>
+
+<!-- legend / outcomes -->
+<rect x="40" y="700" width="1520" height="170" rx="14" fill="#ffffff" stroke="#cfd8dc" stroke-width="2"/>
+<text x="70" y="735" font-size="22" font-weight="bold" fill="#1b2a41">Design decisions</text>
+<text x="70" y="768" font-size="17" fill="#37474f">1. Tag-based targeting (AutoManage=True): the automation only touches servers that opted in.</text>
+<text x="70" y="796" font-size="17" fill="#37474f">2. Least privilege: Lambda role and GitHub user can only Start/Stop tagged instances; no admin keys outside my laptop.</text>
+<text x="70" y="824" font-size="17" fill="#37474f">3. Two small single-purpose Lambdas (stop, start): easy to schedule, test and explain.</text>
+<text x="70" y="852" font-size="17" fill="#37474f">4. Result: about 54% fewer running hours per dev server (11 h instead of 24 h), proven in CloudTrail on 20 to 22 Dec 2026.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNmE0ZGVkNy0xYTFlLTQ4ZmEtOGFjOS1kYzI3NGYzNDAzYWYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaM5ypTw12hcsSVvVKGB5MWcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3Nzg0Y2FjOC1mZjAzLTRhZDctOTEzMC03OGZlNWQ3MTQ5YjJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoIz3zeEaRSzUze6dVpKpXZgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggj9/UjdIdk/YSHNStxoPRLE4sFM/bFp6+xJSTYjoXtsekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJ4BAiRk9t/1weWDTfS8NagAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJ4TutD1O7mjvD4IYebGv1IGoQaKzmPthHMbHv2y56z1ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSCOZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ2YTRkZWQ3LTFhMWUtNDhmYS04YWM5LWRjMjc0ZjM0MDNhZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjc4MWQ5ODViLTcyNTktNGIyZS1iMDY4LWU4MjQ5ODBiNjE0NnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCP39SN0h2T9hIc1K3Gg9EsTiwUz9sWnr7ElJNiOhe2x6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg9LbAsDE6lERa/5yb8PO+mF26BUcBdMqreU+H+jXjHPiiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggpPUfaj7ZuqMdLOFtu/dG8MUewnIhuZ1f5/2N3QZ/WD50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOMxYX4jdYAfAla7mWIoe5Pjk46COUYdgDMbIe2gM8o2uEwrcWo0vDanlZ+6urVNhor9yEVlFgI5YKeWLqGL3TM=</c2pa:manifest></metadata></svg>
