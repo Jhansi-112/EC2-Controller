@@ -250,3 +250,8 @@ Findings: no waste found; CPU is far below 20%, but t3.micro is already the smal
 
 ## 10. Clean up (to avoid charges)
 Planned in Step 9: disable the EventBridge schedules, stop the dev server, and delete practice resources that are no longer needed.
+
+## Step 9 - Verification and cleanup
+The scheduler was verified through CloudTrail (stop at 19:00 IST, start at
+08:00 IST, daily). Practice resources were then stopped and the schedules
+disabled. See notes/step9-verification-cleanup.md for details.
